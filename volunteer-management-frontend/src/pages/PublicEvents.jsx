@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Swal from "sweetalert2";
 
 import Navbar from "../components/Navbar";
@@ -7,12 +7,15 @@ import { useAuth } from "../context/AuthContext";
 import { STATE_CITIES, STATES } from "../data/locations";
 
 import {
+  getPublicEvents,
   searchEvents,
   registerForEvent
 } from "../services/eventService";
 
 const PublicEvents = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const categoryFilter = searchParams.get("category")?.trim() || "";
   const { user } = useAuth();
 
   const [state, setState] =
@@ -25,7 +28,42 @@ const PublicEvents = () => {
     useState([]);
 
   const [loading, setLoading] =
-    useState(false);
+    useState(Boolean(categoryFilter));
+
+  useEffect(() => {
+    if (!categoryFilter) {
+      return undefined;
+    }
+
+    let active = true;
+
+    getPublicEvents()
+      .then((response) => {
+        if (active) {
+          setEvents(response.data.filter((event) =>
+            event.category?.trim().toLowerCase() === categoryFilter.toLowerCase()
+          ));
+        }
+      })
+      .catch(() => {
+        if (active) {
+          Swal.fire({
+            icon: "error",
+            title: "Events Unavailable",
+            text: "Unable to fetch events for this category."
+          });
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [categoryFilter]);
 
   const handleRegister =
     async (eventId) => {
@@ -82,13 +120,13 @@ const PublicEvents = () => {
   const handleSearch =
     async () => {
 
-      if (!city.trim()) {
+      if (!city.trim() && !categoryFilter) {
 
         Swal.fire({
           icon: "warning",
-          title: "City Required",
+          title: "Choose a search filter",
           text:
-            "Please select a state and city."
+            "Please select a state and city, or choose a category from the home page."
         });
 
         return;
@@ -99,11 +137,18 @@ const PublicEvents = () => {
 
         setLoading(true);
 
-        const response =
-          await searchEvents(city);
+        const response = city.trim()
+          ? await searchEvents(city)
+          : await getPublicEvents();
+
+        const matchingEvents = categoryFilter
+          ? response.data.filter((event) =>
+            event.category?.trim().toLowerCase() === categoryFilter.toLowerCase()
+          )
+          : response.data;
 
         setEvents(
-          response.data
+          matchingEvents
         );
 
       } catch (error) {
@@ -139,6 +184,21 @@ const PublicEvents = () => {
         <p className="text-muted mb-4">
           Search volunteer opportunities by city.
         </p>
+
+        {categoryFilter && (
+          <div className="d-flex align-items-center gap-3 mb-4">
+            <p className="mb-0">
+              Category: <strong>{categoryFilter}</strong>
+            </p>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary"
+              onClick={() => navigate("/events")}
+            >
+              Clear category
+            </button>
+          </div>
+        )}
 
         <div className="row g-3 mb-4">
 
@@ -228,7 +288,9 @@ const PublicEvents = () => {
 
           <div className="alert alert-secondary">
 
-            Select a state and city to view events.
+            {categoryFilter
+              ? `No upcoming ${categoryFilter} events found.`
+              : "Select a state and city to view events."}
 
           </div>
 

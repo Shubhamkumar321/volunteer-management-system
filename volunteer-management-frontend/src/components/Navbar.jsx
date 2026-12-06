@@ -6,7 +6,10 @@ import {
 
 import {
   FaHandsHelping,
-  FaBars
+  FaBars,
+  FaTimes,
+  FaUserCircle,
+  FaSignOutAlt
 } from "react-icons/fa";
 
 import { useState } from "react";
@@ -46,32 +49,38 @@ const Navbar = () => {
           aria-controls="primary-navigation"
           onClick={() => setMenuOpen((isOpen) => !isOpen)}
         >
-          <FaBars aria-hidden="true" />
+          {menuOpen
+            ? <FaTimes aria-hidden="true" />
+            : <FaBars aria-hidden="true" />}
         </button>
 
         <div id="primary-navigation" className={`collapse navbar-collapse${menuOpen ? " show" : ""}`}>
-          <div className="navbar-nav main-nav-links">
-            <NavLink
-              to="/events"
-              className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
-              onClick={closeMenu}
-            >
-              Explore events
-            </NavLink>
-            {user && (
+          <div className="navbar-menu-group">
+            <p className="navbar-menu-heading">Discover</p>
+            <div className="navbar-nav main-nav-links">
               <NavLink
-                to="/dashboard"
+                to="/events"
                 className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
                 onClick={closeMenu}
               >
-                Dashboard
+                Explore events
               </NavLink>
-            )}
+              {user && (
+                <NavLink
+                  to="/dashboard"
+                  className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
+                  onClick={closeMenu}
+                >
+                  Dashboard
+                </NavLink>
+              )}
+            </div>
           </div>
 
           <div className="navbar-actions">
             {user ? (
               <>
+                <p className="navbar-menu-heading">Workspace</p>
                 <div className="account-links">
                   <NavLink to="/my-events" className="nav-link" onClick={closeMenu}>
                     My events
@@ -81,22 +90,28 @@ const Navbar = () => {
                   </NavLink>
                   {user.role === "ADMIN" && (
                     <NavLink to="/admin-dashboard" className="nav-link" onClick={closeMenu}>
-                      Admin
+                      Admin dashboard
                     </NavLink>
                   )}
                 </div>
+                <p className="navbar-menu-heading navbar-account-heading">Account</p>
+                <div className="navbar-account-actions">
                 <Link to="/create-event" className="btn btn-create-event" onClick={closeMenu}>
                   Create an event
                 </Link>
-                <Link to="/profile" className="profile-link" onClick={closeMenu} title="Open profile">
-                  {user.name}
+                <Link to="/profile" className="profile-link" onClick={closeMenu} title={`Open ${user.name}'s profile`}>
+                  <FaUserCircle aria-hidden="true" />
+                  <span>My profile</span>
                 </Link>
-                <button type="button" onClick={handleLogout} className="btn btn-logout">
+                <button type="button" onClick={handleLogout} className="btn btn-logout" aria-label="Log out">
+                  <FaSignOutAlt aria-hidden="true" />
                   Log out
                 </button>
+                </div>
               </>
             ) : (
               <>
+                <p className="navbar-menu-heading">Account</p>
                 <Link to="/login" className="nav-link login-link" onClick={closeMenu}>
                   Log in
                 </Link>

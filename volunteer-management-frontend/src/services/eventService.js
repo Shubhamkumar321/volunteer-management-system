@@ -26,6 +26,10 @@ export const searchEvents = (city) => {
 
 };
 
+export const getPublicEvents = () => {
+  return api.get("/api/public/events");
+};
+
 export const registerForEvent = (
   eventId
 ) => {

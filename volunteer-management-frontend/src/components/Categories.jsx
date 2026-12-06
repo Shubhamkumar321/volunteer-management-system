@@ -4,6 +4,7 @@ import {
   FaBook,
   FaPaw
 } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
 const Categories = () => {
 
@@ -62,7 +63,8 @@ const Categories = () => {
                   "
                 >
 
-                  <div
+                  <Link
+                    to={`/events?category=${encodeURIComponent(category.title)}`}
                     className="
                     card
                     border-0
@@ -70,11 +72,15 @@ const Categories = () => {
                     text-center
                     p-4
                     h-100
+                    text-decoration-none
+                    text-reset
                     "
                     style={{
                       borderRadius:
-                      "20px"
+                      "20px",
+                      transition: "transform 160ms ease, box-shadow 160ms ease"
                     }}
+                    aria-label={`View ${category.title} events`}
                   >
 
                     <div
@@ -100,7 +106,7 @@ const Categories = () => {
 
                     </h5>
 
-                  </div>
+                  </Link>
 
                 </div>
 
